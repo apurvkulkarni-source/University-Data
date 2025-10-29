@@ -2,7 +2,10 @@ const express = require("express");
 
 // const generatApiUrl = require("./helper/apiList");
 const urls = require("./helper/apiList");
-const extractUniversityData = require("./extractData/extractUniversityData");
+const {
+  // extractUniversityData,
+  extractProgramData,
+} = require("./extractData/extractUniversityData");
 
 // console.log("Total URLs to process:", urls);
 const app = express();
@@ -17,7 +20,7 @@ const runScraper = async () => {
     console.log(`Processing pages ${i + 1} to ${i + batch.length}...`);
 
     // Process the batch in parallel
-    await Promise.all(batch.map((url) => extractUniversityData(url)));
+    await Promise.all(batch.map((url) => extractProgramData(url)));
 
     console.log(`✅ Completed batch ${i / batchSize + 1}`);
   }

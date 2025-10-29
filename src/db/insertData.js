@@ -88,6 +88,40 @@ async function insertUniversitiesNew(universities) {
   }
 }
 
+async function insertProgramData(programs) {
+  if (!programs.length) return;
+
+  const client = await pool.connect();
+  try {
+    const cols = Object.keys(programs[0]);
+    const values = programs.flatMap((u) => cols.map((c) => u[c]));
+
+    const placeholders = programs
+      .map(
+        (_, i) =>
+          `(${cols.map((_, j) => `$${i * cols.length + j + 1}`).join(", ")})`
+      )
+      .join(", ");
+
+    const query = `
+      INSERT INTO programs (${cols.join(", ")})
+      VALUES ${placeholders}
+      ON CONFLICT (ope6_id, course_title) DO NOTHING;
+    `;
+
+    await client.query(query, values);
+    console.log(`✅ Inserted ${programs.length} programs successfully.`);
+  } catch (err) {
+    console.error("❌ Error inserting batch:", err);
+  } finally {
+    client.release();
+  }
+}
+
 // insertUniversities();
 
-module.exports = { insertUniversities, insertUniversitiesNew };
+module.exports = {
+  insertUniversities,
+  insertUniversitiesNew,
+  insertProgramData,
+};

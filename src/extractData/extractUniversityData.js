@@ -1,6 +1,9 @@
 const axios = require("axios");
 const safeNumber = require("../helper/safeNumber");
-const { insertUniversitiesNew } = require("../db/insertData");
+const {
+  insertUniversitiesNew,
+  insertProgramData,
+} = require("../db/insertData");
 
 const extractUniversityData = async (url) => {
   try {
@@ -64,4 +67,31 @@ const extractUniversityData = async (url) => {
   }
 };
 
-module.exports = extractUniversityData;
+const extractProgramData = async (url) => {
+  try {
+    const response = await axios.get(url);
+    const data = response.data.results; // the array of schools or items
+
+    // Extract program-level details from each item
+    const programsData = data.flatMap((item) => {
+      const programs = item.latest?.programs?.cip_4_digit || [];
+      return programs.map((program) => ({
+        ope6_id: program.ope6_id || null,
+        course_title: program.title || null,
+        school_name: program.school?.name || null,
+        credential_title: program.credential?.title || null,
+      }));
+    });
+
+    console.log(`Extracted ${programsData.length} programs from ${url}`);
+
+    // Push to DB
+    await insertProgramData(programsData);
+
+    console.log(`✅ Inserted ${programsData.length} programs from ${url}`);
+  } catch (err) {
+    console.error(`❌ Error processing ${url}:`, err.message);
+  }
+};
+
+module.exports = { extractUniversityData, extractProgramData };
