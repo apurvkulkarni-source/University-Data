@@ -1,0 +1,20 @@
+{
+  "name": "university-data-proj",
+  "version": "1.0.0",
+  "description": "Creating backend for university based data",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon index.js"
+  },
+  "author": "Apurv Kulkarni",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.12.2",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "fs": "^0.0.1-security",
+    "nodemon": "^3.1.10",
+    "pg": "^8.16.3"
+  }
+}
